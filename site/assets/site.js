@@ -9,10 +9,20 @@ function arrangePublicationYears() {
   let number=groups.reduce((n,group)=>n+group.querySelectorAll('.paper').length,0);
   for(const group of groups){
     const list=group.querySelector('ol');
-    const year=paper=>paper.dataset.citationYear||paper.querySelector('.paper-year').textContent.trim();
-    const papers=[...list.querySelectorAll('.paper')].sort((a,b)=>Number(year(b))-Number(year(a)));
+    const papers=[...list.querySelectorAll('.paper')];
+    for(const paper of papers)paper.dataset.citationYear ||= paper.querySelector('.paper-year')?.textContent.trim() || '';
+    const year=paper=>paper.dataset.citationYear;
+    papers.sort((a,b)=>Number(year(b))-Number(year(a)));
     papers.forEach((paper,i)=>{
-      paper.classList.toggle('year-start',i>0&&year(paper)!==year(papers[i-1]));
+      const yearStart=i===0||year(paper)!==year(papers[i-1]);
+      paper.classList.toggle('year-start',yearStart);
+      paper.querySelectorAll('.paper-year, .paper-year-heading').forEach(label=>label.remove());
+      if(yearStart){
+        const heading=document.createElement('div');
+        heading.className='paper-year-heading';
+        heading.textContent=year(paper);
+        paper.prepend(heading);
+      }
       paper.querySelector('.paper-number').textContent='['+number--+']';
       list.append(paper);
     });
