@@ -3,6 +3,23 @@ const suffix = document.documentElement.lang === "ko" ? "-ko.html" : ".html";
 const languageLink = document.querySelector(".languages a[hreflang]");
 const translatedPage = languageLink.getAttribute("href");
 
+// Keep cached and freshly published lists consistent during content updates.
+function arrangePublicationYears() {
+  const groups=[...document.querySelectorAll('.paper-group[data-group="first"], .paper-group[data-group="co"]')];
+  let number=groups.reduce((n,group)=>n+group.querySelectorAll('.paper').length,0);
+  for(const group of groups){
+    const list=group.querySelector('ol');
+    const year=paper=>paper.dataset.citationYear||paper.querySelector('.paper-year').textContent.trim();
+    const papers=[...list.querySelectorAll('.paper')].sort((a,b)=>Number(year(b))-Number(year(a)));
+    papers.forEach((paper,i)=>{
+      paper.classList.toggle('year-start',i>0&&year(paper)!==year(papers[i-1]));
+      paper.querySelector('.paper-number').textContent='['+number--+']';
+      list.append(paper);
+    });
+  }
+}
+arrangePublicationYears();
+
 function syncLanguage(view = "all") {
   const hash = location.hash.slice(1);
   const section = document.getElementById(hash) ? hash : "";

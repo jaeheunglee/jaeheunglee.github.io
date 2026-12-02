@@ -190,6 +190,7 @@ html:lang(ko) .section-label h2 { font-family: inherit; font-size: 1.65rem; font
 .group-count { font-size: .88em; font-weight: 500; color: var(--muted); }
 .paper { display: grid; grid-template-columns: 3.5rem minmax(0,1fr); gap: 1rem; }
 .paper + .paper { margin-top: 1rem; }
+.paper.year-start { border-top: 1px solid #e4e5e7; padding-top: 1.05rem; margin-top: 1.2rem; }
 .paper-index { display: flex; flex-direction: column; gap: .15rem; align-items: flex-start; padding-top: .05rem; font-variant-numeric: tabular-nums; }
 .paper-number { font-size: 1rem; line-height: 1.45; font-weight: 650; color: var(--body); }
 .paper-year { color: var(--muted); font-size: .875rem; line-height: 1.4; }
