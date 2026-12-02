@@ -8,7 +8,8 @@
     // Rendering fixes can change HTML without changing the owner's saved content.
     // Always apply the current published render, including those presentation fixes.
     {
-      const page=new DOMParser().parseFromString(result.html,'text/html');
+      const {formatScientificDocument}=await import('/assets/scientific-text.js');
+      const page=new DOMParser().parseFromString(formatScientificDocument(result.html),'text/html');
       document.title=page.title;document.documentElement.lang=page.documentElement.lang;
       document.body.className=page.body.className;
       document.querySelector('.shell').replaceWith(page.querySelector('.shell'));

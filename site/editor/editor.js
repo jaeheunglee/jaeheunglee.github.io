@@ -1,3 +1,5 @@
+import {scientificHtml} from '../assets/scientific-text.js';
+import {createScientificField} from './rich-field.js';
 /* Private owner editor. All publishing and authorization are enforced on the server. */
 (() => {
   'use strict';
@@ -15,7 +17,7 @@
   const abs = path => window.portfolioRemote ? window.portfolioRemote.url(path) : '/' + String(path || '').replace(/^\//,'');
   const dateText = value => value ? new Date(value).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '첫 게시본';
   const titleOf = item => typeof item.title === 'object' ? item.title.ko || item.title.en || '새 항목' : item.title || item.country?.ko || item.country?.en || '새 항목';
-  const el = (tag, cls, text) => { const n=document.createElement(tag); if(cls)n.className=cls; if(text!==undefined)n.textContent=text; return n; };
+  const el = (tag, cls, text) => { const n=document.createElement(tag); if(cls)n.className=cls; if(text!==undefined)n.innerHTML=scientificHtml(text); return n; };
   function button(text, run, cls='button') { const n=el('button',cls,text); n.type='button'; n.addEventListener('click',()=>{if(!busy)Promise.resolve(run()).catch(report);}); return n; }
   function link(text,href) { const n=el('a','',text); n.href=href; n.target='_blank'; n.rel='noopener'; if(window.portfolioRemote?.isUpload(href))n.addEventListener('click',event=>{event.preventDefault();window.portfolioRemote.openFile(href).catch(report);});if(window.portfolioRemote&&href==='/admin/api/export')n.addEventListener('click',event=>{event.preventDefault();window.portfolioRemote.downloadBackup().catch(report);});return n; }
   function message(text,error=false) { const box=$('message'); box.replaceChildren(); box.className=error?'error':'success'; if(text)box.append(el('p','',text)); }
@@ -44,7 +46,11 @@
   async function save(){if(!dirty)return;await task(async()=>{accept(await api('save',{baseRevision:state.draftRevision,data}));message('초안을 저장했습니다. 공개 홈페이지는 게시를 누르면 바뀝니다.');});render();}
   async function publish(){if(!confirm('현재 내용을 공개 홈페이지에 게시할까요?'))return;await save();await task(async()=>{accept(await api('publish',{baseRevision:state.draftRevision}));message('게시했습니다. 공개 홈페이지에 반영되었습니다.');});render();}
   async function preview(){const view=window.open('about:blank','_blank');const target=window.portfolioRemote?'/admin/preview.html':'/preview/index.html';if(view)view.opener=null;try{await save();if(view)view.location=target;else{message('미리보기를 열 준비가 되었습니다.');$('message').append(link('저장된 초안 보기',target));}}catch(e){view?.close();throw e;}}
-  function field(parent,label,value,set,{type='text',rows=0,placeholder='',help=''}={}) {
+  function field(parent,label,value,set,{type='text',rows=0,placeholder='',help='',rich=true}={}) {
+    if(rich&&type==='text'&&!/^(?:DOI|연도|온라인 공개 연도|권·페이지|과제 \/ 실험 번호|연락 이메일|Google Scholar|ResearchGate|Scopus|LinkedIn|ORCID|승인 시점|출원.*번호|등록.*번호)/.test(label)){
+      const {box,input}=createScientificField({label,value,rows,placeholder,change:v=>{set(v);change();}});
+      if(help)box.append(el('span','help',help));parent.append(box);return input;
+    }
     const wrap=el('label','field'),caption=el('span','field-label',label),input=el(rows?'textarea':'input');
     if(rows)input.rows=rows;else input.type=type;
     input.value=value??'';input.placeholder=placeholder;input.addEventListener('input',()=>{set(input.value);change();});
@@ -52,7 +58,7 @@
   }
   function bilingual(parent,label,obj,key,rows=0) {
     if(!obj[key])obj[key]=pair();const box=el('fieldset');box.append(el('legend','',label));const grid=el('div','pair');
-    for(const lang of ['en','ko'])field(grid,lang==='en'?'English':'한국어',obj[key][lang],v=>obj[key][lang]=v,{rows});
+    for(const lang of ['en','ko'])field(grid,lang==='en'?'English':'한국어',obj[key][lang],v=>obj[key][lang]=v,{rows,rich:!/(기간|날짜|일자)/.test(label)});
     box.append(grid);parent.append(box);return box;
   }
   function select(parent,label,value,choices,set) {
@@ -76,7 +82,7 @@
     const actions=el('div','actions');
     if(reorder)for(const[step,label]of [[-1,'↑ 위로'],[1,'↓ 아래로']]){const b=button(label,()=>{const to=index+step;[items[index],items[to]]=[items[to],items[index]];selections[key]=to;change();render();},'button small');b.disabled=index+step<0||index+step>=items.length;actions.append(b);}
     if(remove!==false)actions.append(button('항목 삭제',()=>{if(!confirm('이 항목을 초안에서 삭제할까요? 게시 전에는 공개 홈페이지가 바뀌지 않습니다.'))return;if(typeof remove==='function')remove(items[index]);items.splice(index,1);selections[key]=Math.max(0,index-1);change();render();},'button small danger'));
-    form.append(actions);form.addEventListener('input',()=>{rows();form.querySelector('h3').textContent=titleOf(items[index]);});
+    form.append(actions);form.addEventListener('input',()=>{rows();form.querySelector('h3').innerHTML=scientificHtml(titleOf(items[index]));});
   }
   function imageUpload(parent,label,obj,key,{optional=false}={}) {
     const box=el('div','file-card');box.append(el('h3','',label));const value=obj[key];
@@ -107,7 +113,7 @@
   function dashboard(){const box=panel('홈페이지 관리','항목을 수정한 뒤 초안 저장 → 미리보기 → 게시 순서로 반영하세요.');const stats=el('div','stats');for(const [n,label]of [[allPapers().length,'게재·승인 논문'],[data.catalog.first.length,'제1저자 논문'],[data.catalog.review.length,'심사 중'],[data.presentations.entries.length,'학회 발표']]){const s=el('div','stat',label);s.prepend(el('strong','',n));stats.append(s);}box.append(stats);const actions=el('div','actions');actions.append(button('최신 CV 올리기',()=>go('cv'),'button primary'),button('논문 추가 · 수정',()=>go('papers')),button('연구 대표 이미지 교체',()=>go('research')));box.append(actions);const guide=el('ol');for(const text of ['왼쪽 메뉴에서 내용을 수정합니다. 영어와 한국어는 각각 입력합니다.','초안 저장을 누르면 다른 PC에서도 이어서 편집할 수 있습니다.','미리보기로 확인한 뒤 게시를 누릅니다. 그때 공개 홈페이지가 바뀝니다.','실수했다면 백업 · 복원에서 이전 저장본을 불러올 수 있습니다.'])guide.append(el('li','',text));box.append(guide,el('p','help','논문 수와 목록 번호는 자동으로 계산됩니다. 심사 중 논문은 게재·승인 논문 수에 포함하지 않습니다.'),el('p','muted','최근 초안 저장: '+dateText(state.savedAt)+' · 최근 게시: '+dateText(state.publishedAt)));}
   function about(){const box=panel('소개 · 프로필','문장과 프로필 링크를 수정할 수 있습니다. 글꼴과 색상은 현재 디자인을 유지합니다.');
     for(const[key,label,rows]of [['name','이름',0],['homePosition','소속',0],['homeLead','첫 소개 문장',3],['homeIntro','연구 소개',4],['footerIdentity','하단 이름 · 소속',0]]){const fields=el('fieldset');fields.append(el('legend','',label));const grid=el('div','pair');for(const lang of ['en','ko'])field(grid,lang==='en'?'English':'한국어',data.content.labels[lang][key],v=>data.content.labels[lang][key]=v,{rows});fields.append(grid);box.append(fields);}
-    box.append(el('p','help','Enter로 넣은 줄바꿈과 빈 줄도 홈페이지에 반영됩니다.'));
+    box.append(el('p','help','글자를 선택한 뒤 X₂(아래첨자), X²(위첨자)를 누르세요. Enter로 넣은 줄바꿈과 빈 줄도 홈페이지에 반영됩니다.'));
     imageUpload(box,'기본 프로필 사진',data.content,'portrait');
     imageUpload(box,'전환할 일상 사진 (선택)',data.content,'portraitAlternate',{optional:true});
     box.append(el('p','help','일상 사진을 등록하면 홈페이지에서 사진을 클릭하거나 터치해 두 사진을 전환할 수 있습니다. 기본 프로필 사진이 먼저 보이며, 사진은 잘리지 않게 표시됩니다. 초안 저장 후 미리보기에서 확인하고 게시하세요.'));

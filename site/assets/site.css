@@ -15,6 +15,9 @@
   color: var(--ink);
 }
 * { box-sizing: border-box; }
+sub, sup { font-size: .75em; line-height: 0; position: relative; vertical-align: baseline; }
+sub { bottom: -.25em; }
+sup { top: -.5em; }
 body { margin: 0; font-size: 1rem; line-height: 1.75; }
 html:lang(ko) { word-break: keep-all; }
 h1, h2, h3, h4, p, ol, ul, dl, dd { margin: 0; }
