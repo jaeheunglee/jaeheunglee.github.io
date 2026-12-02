@@ -5,7 +5,9 @@
     const response=await fetch(server+'/public/page?path='+encodeURIComponent(location.pathname),{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(6000)});
     if(!response.ok)throw new Error('Content service unavailable');
     const result=await response.json();
-    if(document.querySelector('meta[name="content-revision"]')?.content!==result.revision){
+    // Rendering fixes can change HTML without changing the owner's saved content.
+    // Always apply the current published render, including those presentation fixes.
+    {
       const page=new DOMParser().parseFromString(result.html,'text/html');
       document.title=page.title;document.documentElement.lang=page.documentElement.lang;
       document.body.className=page.body.className;

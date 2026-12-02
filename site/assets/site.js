@@ -234,7 +234,21 @@ function setUpFigureViewer(dialog) {
   window.addEventListener("popstate", () => { if (dialog.open) dialog.close(); });
 }
 
+function setUpPortraitSwitch(button) {
+  if (!button) return;
+  const front = button.querySelector('.portrait-primary');
+  const back = button.querySelector('.portrait-alternate');
+  button.addEventListener('click', () => {
+    const flipped = button.getAttribute('aria-pressed') !== 'true';
+    button.setAttribute('aria-pressed', String(flipped));
+    button.setAttribute('aria-label', flipped ? button.dataset.showFront : button.dataset.showBack);
+    front.setAttribute('aria-hidden', String(flipped));
+    back.setAttribute('aria-hidden', String(!flipped));
+  });
+}
+
 openOldBookmark();
+setUpPortraitSwitch(document.querySelector('[data-portrait-switch]'));
 const authorFilter = document.getElementById("author-filter");
 const presentationFilter = document.getElementById("presentation-filter");
 const researchTabs = document.querySelector("[data-research-tabs]");

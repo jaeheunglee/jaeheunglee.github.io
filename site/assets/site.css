@@ -59,6 +59,9 @@ html:lang(ko) .bio-copy h1 { font-size: 3.1rem; }
 .byline { margin-top: .7rem; color: var(--muted); font-size: .9375rem; }
 .bio-lead { margin-top: 1.3rem; color: var(--ink); font-size: 1.15rem; line-height: 1.7; }
 .statement { margin-top: .8rem; line-height: 1.75; }
+/* Preserve the author's explicit line and paragraph breaks in editable prose. */
+.bio-lead, .statement, .topic-copy > p, .paper-summary,
+.record-content p, .award-copy > p, .fellowship-card p { white-space: pre-line; }
 .home-interests { margin-top: 1.1rem; }
 .home-interests ul { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
 .home-interests a { display: inline-block; padding: .25rem 0; font-size: .875rem; }
@@ -68,6 +71,15 @@ html:lang(ko) .bio-copy h1 { font-size: 3.1rem; }
 .home-record a:hover span { text-decoration: underline; text-underline-offset: .2em; }
 .portrait-column { text-align: center; padding-top: .3rem; }
 .portrait { display: block; width: 10.75rem; height: auto; margin: 0 auto; }
+.portrait-switch { position: relative; display: block; width: fit-content; max-width: 100%; margin: 0 auto; padding: 0; border: 0; background: var(--paper); color: var(--body); cursor: pointer; touch-action: manipulation; }
+.portrait-switch .portrait { transition: opacity .3s ease; }
+.portrait-switch .portrait-alternate { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
+.portrait-switch[aria-pressed="true"] .portrait-primary { opacity: 0; }
+.portrait-switch[aria-pressed="true"] .portrait-alternate { opacity: 1; }
+.portrait-switch-hint { position: absolute; right: .4rem; bottom: .4rem; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border: 1px solid var(--line); border-radius: 50%; background: rgb(255 255 255 / 92%); }
+.portrait-switch-hint svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.portrait-switch:hover .portrait-switch-hint { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .portrait-switch .portrait { transition: none; } }
 .profile-icons { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .7rem .35rem; margin-top: 1rem; }
 .profile-link { display: flex; flex-direction: column; align-items: center; gap: .15rem; font-size: .875rem; line-height: 1.5; text-decoration: none; }
 .profile-symbol { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); }
@@ -130,6 +142,7 @@ html:lang(ko) .section-label h2 { font-family: inherit; font-size: 1.65rem; font
 .topic-portrait .topic-layout { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap: 2rem; align-items: center; }
 .topic-portrait .topic-copy { margin-top: 0; }
 .topic-portrait .topic-references > ul { grid-template-columns: minmax(0,1fr); gap: 1rem; }
+.research-area-intro { margin: 0 0 1.5rem; white-space: pre-line; }
 
 /* Records use the available page width, with their own distinct layouts. */
 .record-section + .record-section { margin-top: 2rem; }
