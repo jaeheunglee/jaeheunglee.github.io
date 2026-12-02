@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>홈페이지 편집 · Jae Heung Lee</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/assets/fonts/noto.css">
+  <link rel="stylesheet" href="/editor/editor.css">
+  <script src="/editor/remote.js" defer></script>
+  <script src="/editor/editor.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#app">편집 내용으로 이동</a>
+  <section class="editor-login" id="editor-login"><a class="brand" href="/" lang="en">J. H. Lee<span>.</span></a><h1>관리자 로그인</h1><p id="login-message">등록한 관리자 계정으로 로그인해 주세요.</p><button class="button primary" id="login-button" type="button">관리자 로그인</button><p class="help">로그인 화면에서 기존에 등록한 계정을 선택하세요. 인증 후 이 편집 화면으로 돌아옵니다.</p><a href="/">홈페이지로 돌아가기</a></section><div class="editor-shell" hidden>
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <a class="brand" href="/" target="_blank" rel="noopener" lang="en">J. H. Lee<span>.</span></a>
+        <p>홈페이지 편집</p>
+      </div>
+      <nav id="nav" aria-label="편집 항목"></nav>
+      <div class="sidebar-links">
+        <a id="site-link" href="/" target="_blank" rel="noopener">공개 홈페이지 보기</a>
+        <a id="logout-link" href="/admin/" target="_top">로그아웃</a>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1>편집 모드</h1>
+          <p id="status" aria-live="polite">편집 자료를 불러오는 중입니다.</p>
+        </div>
+        <div class="topbar-actions" aria-label="저장과 게시">
+          <button id="save-btn" class="button" type="button" disabled>초안 저장</button>
+          <button id="preview-btn" class="button" type="button" disabled>미리보기</button>
+          <button id="publish-btn" class="button primary" type="button" disabled>게시</button>
+        </div>
+      </header>
+      <div class="content-wrap">
+        <div id="message" role="status" aria-live="polite" aria-atomic="true"></div>
+        <main id="app" tabindex="-1">
+          <p class="loading">편집 자료를 불러오고 있습니다.</p>
+        </main>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
