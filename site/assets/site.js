@@ -6,7 +6,6 @@ const translatedPage = languageLink.getAttribute("href");
 // Keep cached and freshly published lists consistent during content updates.
 function arrangePublicationYears() {
   const groups=[...document.querySelectorAll('.paper-group[data-group="first"], .paper-group[data-group="co"]')];
-  let number=groups.reduce((n,group)=>n+group.querySelectorAll('.paper').length,0);
   for(const group of groups){
     const list=group.querySelector('ol');
     const papers=[...list.querySelectorAll('.paper')];
@@ -23,7 +22,7 @@ function arrangePublicationYears() {
         heading.textContent=year(paper);
         paper.prepend(heading);
       }
-      paper.querySelector('.paper-number').textContent='['+number--+']';
+      paper.querySelector('.paper-number').textContent='['+(papers.length-i)+']';
       list.append(paper);
     });
   }
